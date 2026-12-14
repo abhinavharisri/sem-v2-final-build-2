@@ -75,7 +75,7 @@ function productCardImage(src, productId) {
   if (shouldUseOriginalProductImage(productId)) return src;
   var file = String(src || '').split('/').pop();
   if (!file) return src;
-  return '/images/products/transparent/' + file.replace(/\.[^.]+$/, '.png') + '?v=cutout-3';
+  return '/images/products/transparent/' + file.replace(/\.[^.]+$/, '.png') + '?v=cutout-4';
 }
 
 function productImageFallback(img, originalSrc) {
@@ -570,24 +570,9 @@ var usageAliases = {
   duct: 'duct booster inline ventilation',
   railway: 'indian railways railway'
 };
-var popularUsage = ['HVAC','Air Conditioning','Fume Extraction','Motor Cooling','Inline Ventilation','1EC','SDB 133','20AF','MB 1BT'];
 var usageInput = document.getElementById('usage-search-input');
 var usageStatus = document.getElementById('usage-search-status');
-var usageChips = document.getElementById('usage-search-chips');
 var usageClear = document.getElementById('usage-search-clear');
-
-if (usageChips) {
-  usageChips.innerHTML = popularUsage.map(function(app) {
-    return '<button class="usage-search-chip" type="button" data-usage="' + esc(app) + '">' + esc(app) + '</button>';
-  }).join('');
-  usageChips.addEventListener('click', function(e) {
-    var chip = e.target.closest('[data-usage]');
-    if (!chip) return;
-    usageInput.value = chip.dataset.usage;
-    runUsageSearch(usageInput.value);
-    usageInput.focus();
-  });
-}
 
 function renderProductSeoLinks() {
   var wrap = document.getElementById('product-seo-links');

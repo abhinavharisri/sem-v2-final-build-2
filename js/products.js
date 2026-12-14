@@ -242,11 +242,8 @@ const SEM_PRODUCTS = [
     ],
     spec_columns: ["Type","I/P Supply","Amps (A)","Watts (W)","RPM","Airflow CMH","Airflow CFM","Static PR (mm-wc)","dBA","CAP µf","Amb. Temp °C","Weight Kg"],
     images: [
-      "/images/products/sdb-53-s2-4.jpg",
-      "/images/products/sdb-53-s2-1.jpg",
-      "/images/products/sdb-53-s2-2.jpg",
-      "/images/products/sdb-53-s2-3.jpg",
-      "/images/products/sdb-53-s2-5.jpg"
+      "/images/products/ssb-catalogue-1.jpg",
+      "/images/products/ssb-catalogue-2.jpg"
     ],
         note: "Tolerance ±5% on Specified values"
   },

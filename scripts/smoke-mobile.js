@@ -60,7 +60,7 @@ check('compare bar shows selected product chips', /compare-chip-row/.test(produc
 check('compare modal restores focus', /lastCompareTrigger/.test(productRuntime) && /compare-close'\)\.focus/.test(productRuntime));
 check('comparison can be shared and exported', /compare-share/.test(products) && /comparisonUrl/.test(productRuntime) && /compare-print/.test(products) && /compare-download/.test(products));
 check('product model URLs restore exact selections', /syncProductModelUrl/.test(productRuntime) && /\.get\('model'\)/.test(productRuntime));
-check('combined product finder supports models', /Find a Product/.test(products) && /SDB 133/.test(products) && /modelText/.test(productRuntime));
+check('combined product finder supports models', /Find a Product/.test(products) && /model number/.test(products) && /modelText/.test(productRuntime));
 check('guided selector uses catalogue requirements', /guided-selector-form/.test(products) && /guideMatches/.test(productRuntime));
 check('fan selection helper is removed', !/selector-panel|sel-airflow|scoreSelectorProduct|model-finder-input/.test(productRuntime + productCss));
 check('customer details persist globally', /sem-customer-details/.test(main) && /saveCustomerDetails/.test(main) && /restoreCustomerDetails/.test(main));

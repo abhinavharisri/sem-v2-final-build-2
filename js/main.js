@@ -763,7 +763,13 @@ if (document.getElementById('product-grid')) {
     'plug-fans'
   ];
 
-  const products = popularIds.map(id => getProductById(id)).filter(Boolean);
+  // Home-page labels that cover a wider range than the single product entry
+  const popularOverrides = {
+    'double-inlet-133': { name: 'Double Inlet Forward Curved Impeller — 133 to 285 Series', models: ['SDB 133', 'SDB 140', 'SDB 150', 'SDB 180', 'SDB 200', 'SDB 255'] }
+  };
+
+  const products = popularIds.map(id => getProductById(id)).filter(Boolean)
+    .map(product => Object.assign({}, product, popularOverrides[product.id] || {}));
   track.innerHTML = products.map(product => popularCard(product, false)).join('') +
     products.map(product => popularCard(product, true)).join('');
 
@@ -850,7 +856,7 @@ if (document.getElementById('product-grid')) {
     if (originalImageIds.has(productId)) return src;
     const file = String(src || '').split('/').pop();
     if (!file) return src;
-    return '/images/products/transparent/' + file.replace(/\.[^.]+$/, '.png') + '?v=cutout-3';
+    return '/images/products/transparent/' + file.replace(/\.[^.]+$/, '.png') + '?v=cutout-4';
   }
 })();
 
