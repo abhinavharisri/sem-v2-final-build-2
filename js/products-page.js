@@ -268,6 +268,39 @@ function renderCompareContent(products) {
   document.getElementById('compare-table-wrap').innerHTML =
     '<div class="compare-guidance"><strong>Choose how to compare:</strong> “All models” shows the complete catalogue range. Select a specific model under each product for exact, like-for-like specifications.</div>' +
     buildCompareTable(products) + buildCompareCards(products);
+  mountCompareFans();
+}
+
+// Visual airflow in the comparison: the selected model, or the highest-airflow model of the range.
+function compareFanSpec(p) {
+  var spec = selectedVariant(p);
+  if (spec) return { spec: spec, label: '' };
+  var best = null, bestCmh = -1;
+  (p.specs || []).forEach(function(row) {
+    var cmh = window.SEMPixels ? SEMPixels.fanFromSpec(row).cmh : 0;
+    if (cmh > bestCmh) { bestCmh = cmh; best = row; }
+  });
+  return best ? { spec: best, label: 'Top of range · ' } : null;
+}
+
+function compareFanCell(p) {
+  var pick = compareFanSpec(p);
+  var fan = pick && window.SEMPixels ? SEMPixels.fanFromSpec(pick.spec) : null;
+  if (!fan || (!fan.rpm && !fan.cmh)) return '<span class="compare-fan-none">Not available</span>';
+  var figures = [fan.rpm ? fan.rpm.toLocaleString('en-IN') + ' RPM' : '', fan.cmh ? fan.cmh.toLocaleString('en-IN') + ' CMH' : ''].filter(Boolean).join(' · ');
+  return '<div class="compare-fan"><canvas data-compare-fan="' + p.id + '" aria-hidden="true"></canvas><span>' + esc(pick.label + figures) + '</span></div>';
+}
+
+var compareFans = [];
+function mountCompareFans() {
+  compareFans.forEach(function(f) { f.destroy(); });
+  compareFans = [];
+  if (!window.SEMPixels) return;
+  document.querySelectorAll('[data-compare-fan]').forEach(function(canvas) {
+    var pick = compareFanSpec(getProductById(canvas.dataset.compareFan));
+    var fan = SEMPixels.fanFromSpec(pick.spec);
+    compareFans.push(SEMPixels.fan(canvas, { speed: fan.speed, airflow: fan.airflow, blades: 20, radial: 2, depthSteps: 5, pixel: 3, airPool: 140, airPixel: 1.8 }));
+  });
 }
 
 function selectedVariant(product) {
@@ -363,6 +396,7 @@ function buildCompareTable(products) {
   var rows = [
     ['Product', function(p) { return '<div class="compare-product-name">' + esc(p.name) + '</div><div class="compare-product-cat">' + esc(p.category) + '</div>' + variantSelector(p); }],
     ['Selected scope', modelValue],
+    ['Visual airflow', compareFanCell, 'compare-fan-row'],
     ['Applications', function(p) { return esc((p.applications || []).slice(0, 5).join(' · ')); }],
     ['Airflow', function(p) { return comparisonValueAny(p, ['airflow_cmh','airflow'], 'CMH'); }],
     ['Static pressure', function(p) { return comparisonValue(p, 'static_pr', 'mm-wc'); }],
@@ -376,7 +410,7 @@ function buildCompareTable(products) {
     ['Datasheet', function(p) { return PDF_MAP[p.id] ? '<a href="' + PDF_MAP[p.id] + '" target="_blank">Download</a>' : '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello SEM, please share the datasheet for ' + p.name + '.') + '" target="_blank">Request</a>'; }]
   ];
   return '<table class="compare-table"><tbody>' + rows.map(function(row) {
-    return '<tr><td>' + row[0] + '</td>' + products.map(function(p) { return '<td>' + row[1](p) + '</td>'; }).join('') + '</tr>';
+    return '<tr' + (row[2] ? ' class="' + row[2] + '"' : '') + '><td>' + row[0] + '</td>' + products.map(function(p) { return '<td>' + row[1](p) + '</td>'; }).join('') + '</tr>';
   }).join('') + '</tbody></table>';
 }
 
@@ -387,6 +421,7 @@ function buildCompareCards(products) {
       : '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello SEM, please share the datasheet for ' + p.name + '.') + '" target="_blank">Request datasheet</a>';
     var specs = [
       ['Selected scope', modelValue(p)],
+      ['Visual airflow', compareFanCell(p)],
       ['Applications', esc((p.applications || []).slice(0, 5).join(' · '))],
       ['Airflow', comparisonValueAny(p, ['airflow_cmh','airflow'], 'CMH')],
       ['Static pressure', comparisonValue(p, 'static_pr', 'mm-wc')],
@@ -532,8 +567,13 @@ if (guideForm) {
   guideForm.addEventListener('submit',function(event) {
     event.preventDefault();
     var matches = guideMatches();
-    renderGuideResults(matches);
     document.dispatchEvent(new CustomEvent('sem:analytics',{detail:{event:'guided_selector_completed',matches:matches.length}}));
+    if (!window.SEMPixels || SEMPixels.reducedMotion) { renderGuideResults(matches); return; }
+    // a short spin of the pixel wheel while the catalogue is matched, then the results
+    guideResults.innerHTML = '<div class="guided-loading"><canvas aria-hidden="true"></canvas><span>Matching your requirements…</span></div>';
+    var spinner = SEMPixels.fan(guideResults.querySelector('canvas'), { speed: 7, airflow: 0.5, blades: 16, radial: 2, depthSteps: 4, plate: false, pixel: 4, airPool: 70, airPixel: 2.4 });
+    clearTimeout(guideForm._timer);
+    guideForm._timer = setTimeout(function() { spinner.destroy(); renderGuideResults(matches); }, 900);
   });
   document.getElementById('guided-reset').addEventListener('click',function() { guideForm.reset(); guideResults.innerHTML = ''; });
   guideResults.addEventListener('click',function(event) {
@@ -729,7 +769,8 @@ function openModal(id) {
   var requestedModel = new URLSearchParams(window.location.search).get('product') === p.id
     ? new URLSearchParams(window.location.search).get('model') : '';
   if (requestedModel && Array.from(sel.options).some(function(option) { return option.value === requestedModel; })) sel.value = requestedModel;
-  sel.onchange = function() { syncProductModelUrl(); };
+  sel.onchange = function() { syncProductModelUrl(); updateAirflowPreview(); };
+  updateAirflowPreview();
 
   // Carousel
   var slot = document.getElementById('pm-carousel-slot');
@@ -806,6 +847,23 @@ function openModal(id) {
   addBtn.innerHTML = '<span class="ui-icon ui-icon-cart" aria-hidden="true"></span> Add to Cart';
   addBtn.classList.remove('added');
   syncProductModelUrl();
+}
+
+// Airflow preview in the product modal: a pixel wheel turning at the selected model's RPM,
+// with an air stream that thickens with its airflow (pixels.js).
+var pmFan = null;
+function updateAirflowPreview() {
+  var box = document.getElementById('pm-airflow');
+  if (!box || !window.SEMPixels || !currentProduct) return;
+  var model = document.getElementById('pm-sel').value;
+  var spec = (currentProduct.specs || []).filter(function(row) { return String(row[Object.keys(row)[0]]) === model; })[0];
+  var fan = spec ? SEMPixels.fanFromSpec(spec) : null;
+  if (!fan || (!fan.rpm && !fan.cmh)) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!pmFan) pmFan = SEMPixels.fan(box.querySelector('canvas'), { sway: true });
+  pmFan.set({ speed: fan.speed, airflow: fan.airflow });
+  document.getElementById('pm-airflow-rpm').textContent = fan.rpm ? fan.rpm.toLocaleString('en-IN') + ' RPM' : 'RPM on request';
+  document.getElementById('pm-airflow-cmh').textContent = fan.cmh ? fan.cmh.toLocaleString('en-IN') + ' CMH' : 'Airflow on request';
 }
 
 function syncProductModelUrl() {

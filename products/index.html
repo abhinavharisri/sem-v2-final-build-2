@@ -16,13 +16,16 @@
   <meta name="twitter:title" content="Products | Industrial Fans, Blowers & Motors | SEM"/>
   <meta name="twitter:description" content="Explore SEM industrial fans, centrifugal blowers, axial fans, inline duct fans, roof extractors, motors and custom air moving solutions with technical specifications."/>
   <meta name="twitter:image" content="https://www.superiorelectric.in/images/sem-logo.png"/>
-  <link rel="stylesheet" href="/css/style.css?v=hundrd-credit-1"/>
-  <link rel="stylesheet" href="/css/products.css?v=turntable-2"/>
+  <link rel="stylesheet" href="/css/style.css?v=px-1"/>
+  <link rel="stylesheet" href="/css/products.css?v=px-1"/>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <script src="/js/pixels.js?v=px-2" defer></script>
+  <script src="/js/intro.js?v=intro-5" defer></script>
 </head>
 <body>
+<div class="sem-intro" aria-hidden="true"><canvas></canvas></div>
 <div class="page-progress" id="page-progress"></div>
 
 <nav class="nav"><div class="nav-inner">
@@ -157,6 +160,14 @@
       <div class="pm-sel-label">Select Model Variant for Cart</div>
       <select class="pm-sel" id="pm-sel"></select>
       <button class="pm-copy-model-link" id="pm-copy-model-link" type="button">Copy link to this model</button>
+    </div>
+    <div class="pm-airflow" id="pm-airflow" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="pm-airflow-info">
+        <div class="pm-sel-label">Airflow Preview</div>
+        <div class="pm-airflow-figures"><span id="pm-airflow-rpm"></span><span id="pm-airflow-cmh"></span></div>
+        <p>The wheel turns with this model's RPM and the air stream grows with its airflow. A visual guide, not to scale.</p>
+      </div>
     </div>
     <div class="pm-slabel">Technical Specification</div>
     <div class="pm-table-wrap" id="pm-table"></div>
@@ -299,6 +310,6 @@
 
 <script src="/js/nav.js?v=hide-nav-1"></script>
 <script src="/js/products.js"></script>
-<script src="/js/products-page.js?v=sharing-3"></script>
+<script src="/js/products-page.js?v=px-1"></script>
 </body>
 </html>

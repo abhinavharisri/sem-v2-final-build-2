@@ -73,7 +73,14 @@ const countObs = new IntersectionObserver(entries => {
     }
   });
 }, { threshold: 0.5 });
-document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
+document.querySelectorAll('[data-count]').forEach(el => {
+  // the home hero figures gather from pixels instead (pixels.js), so they start at their final value
+  if (el.closest('.home-hero-stat-value') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = (+el.dataset.count).toLocaleString() + (el.dataset.suffix || '');
+    return;
+  }
+  countObs.observe(el);
+});
 
 // ── HERO VIDEO REEL ──────────────────────────────────────────
 class VideoReel {
@@ -256,8 +263,47 @@ if (cf) {
     if (d.product)         msg += `*Product:* ${d.product}\n`;
     if (d.message)         msg += `\n*Requirements:*\n${d.message}`;
     document.dispatchEvent(new CustomEvent('sem:analytics', { detail: { event: 'contact_enquiry_started', product: d.product || '' } }));
-    window.open('https://wa.me/919448283843?text=' + encodeURIComponent(msg.trim()), '_blank');
+    const waUrl = 'https://wa.me/919448283843?text=' + encodeURIComponent(msg.trim());
+    window.open(waUrl, '_blank');
+    showEnquiryReady(waUrl);
   });
+
+  // Swap the form for a confirmation: pixels gather into a tick, and the next step is spelled out
+  // (the enquiry is only sent once the customer presses send in WhatsApp).
+  function showEnquiryReady(waUrl) {
+    let panel = cf.parentElement.querySelector('.enquiry-ready');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'enquiry-ready';
+      panel.setAttribute('role', 'status');
+      panel.innerHTML = '<canvas aria-hidden="true"></canvas>' +
+        '<h3>Your enquiry is ready in WhatsApp</h3>' +
+        '<p>Press send in WhatsApp to reach our team. If it did not open, <a class="enquiry-ready-link" target="_blank" rel="noopener">open WhatsApp here</a>.</p>' +
+        '<button type="button" class="btn btn-outline btn-sm">Edit enquiry</button>';
+      cf.after(panel);
+      panel.querySelector('button').addEventListener('click', () => {
+        panel.hidden = true;
+        cf.hidden = false;
+        cf.querySelector('input, select, textarea').focus();
+      });
+    }
+    panel.querySelector('.enquiry-ready-link').href = waUrl;
+    cf.hidden = true;
+    panel.hidden = false;
+    if (!window.SEMPixels) return;
+    if (panel._tick) panel._tick.destroy();
+    const tick = SEMPixels.pathShape(110, 84, 5, '#2A6496', ctx => {
+      ctx.lineWidth = 13;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(14, 44);
+      ctx.lineTo(40, 68);
+      ctx.lineTo(96, 14);
+      ctx.stroke();
+    });
+    panel._tick = SEMPixels.morph(panel.querySelector('canvas'), { shapes: [tick], scatter: true, kick: 120 });
+    panel._tick.goTo(0, { duration: 1.2, stagger: 0.4 });
+  }
 }
 
 // ── SITE-WIDE CART DRAWER ────────────────────────────────────

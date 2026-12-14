@@ -354,11 +354,29 @@ body.nav-hidden .catalogue-toolbar { top:0; }
 @media(max-width:900px){.guided-purpose-grid{grid-template-columns:repeat(2,1fr)}.guided-advanced-grid{grid-template-columns:1fr}.guided-results{grid-template-columns:1fr}.technical-glossary dl{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.guided-selector > summary{align-items:flex-start}.guided-purpose-grid{grid-template-columns:1fr}.guided-purpose-grid label{min-height:0}.guided-selector-actions{align-items:stretch;flex-direction:column}.guided-selector-actions .btn,.guided-reset{width:100%}.tech-tip::after{left:auto;right:-12px;transform:translateY(5px)}.tech-tip:hover::after,.tech-tip:focus::after{transform:none}.technical-glossary dl{grid-template-columns:1fr}}
 
+/* airflow preview in the product modal (js/pixels.js) */
+.pm-airflow { display:flex; align-items:center; gap:16px; margin-top:12px; padding:12px 16px; background:#f7f8fa; border:1px solid #dde1e7; border-radius:8px; }
+.pm-airflow[hidden] { display:none; }
+.pm-airflow canvas { flex:0 0 auto; width:120px; height:120px; }
+.pm-airflow-figures { display:flex; flex-wrap:wrap; gap:6px 14px; margin:4px 0 6px; font-size:.95rem; font-weight:800; color:#122842; }
+.pm-airflow-figures span + span { color:#2A6496; }
+.pm-airflow p { margin:0; font-size:.72rem; line-height:1.55; color:#718096; }
+@media (max-width:480px) { .pm-airflow canvas { width:96px; height:96px; } }
+
+/* visual airflow row in the comparison */
+.compare-fan { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.compare-fan canvas { width:110px; height:96px; }
+.compare-fan span, .compare-fan-none { font-size:.72rem; color:#718096; }
+
+/* product finder: wheel spins while matching */
+.guided-loading { display:flex; align-items:center; gap:12px; padding:14px 0; color:#2A6496; font-size:.85rem; font-weight:700; }
+.guided-loading canvas { width:56px; height:56px; }
+
 @media print {
   html,body,.compare-modal { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   body > * { display:none !important; }
   body > .compare-modal { display:block !important; position:static; }
-  .compare-modal .compare-bg,.compare-head,.compare-guidance,.compare-card-list { display:none !important; }
+  .compare-modal .compare-bg,.compare-head,.compare-guidance,.compare-card-list,.compare-fan-row { display:none !important; }
   .compare-box { display:block; width:100%; max-height:none; margin:0; box-shadow:none; border-radius:0; overflow:visible; }
   .compare-print-brand { display:flex; align-items:flex-start; justify-content:space-between; gap:25mm; padding-bottom:7mm; border-bottom:1px solid #c8dced; }
   .compare-print-brand-main { display:flex; align-items:center; gap:5mm; }
